@@ -1,1 +1,19 @@
-
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q second-space-launcher-source.zip -d s
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: chmod +x s/second-space-launcher/gradlew
+      - run: cd s/second-space-launcher && ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - run: mkdir -p out && cp s/second-space-launcher/app/build/outputs/apk/release/app-release.apk out/SecondSpace-launcher.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SecondSpace-launcher-apk
+          path: out/*.apk
